@@ -1,0 +1,38 @@
+name: skillhub-local
+services:
+  hub:
+    image: "${SKILLHUB_IMAGE:?Set reviewed local image with immutable digest}"
+    platform: linux/arm64
+    pull_policy: never
+    init: true
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 192
+    mem_limit: 4g
+    cpus: 2.0
+    ports:
+      - "127.0.0.1:18770:8080"
+    volumes:
+      - state:/var/lib/skillhub
+    tmpfs:
+      - /tmp:size=268435456,noexec,nosuid,nodev
+    environment:
+      HUB_CONFINED: "1"
+      HUB_DATA_DIR: /var/lib/skillhub
+      HUB_TOKEN_FILE: /run/secrets/hub_auth
+    secrets:
+      - hub_auth
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen(u.Request('http://127.0.0.1:8080/readyz',headers={'Host':'127.0.0.1:18770'}),timeout=2)"]
+      interval: 30s
+      timeout: 4s
+      retries: 3
+secrets:
+  hub_auth:
+    file: "${SKILLHUB_AUTH_FILE:?Use a local file outside version control}"
+volumes:
+  state:
+    name: "${SKILLHUB_VOLUME:?Use ops/run.sh}"
+    external: ${SKILLHUB_EXTERNAL:?Use ops/run.sh}

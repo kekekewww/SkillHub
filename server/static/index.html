@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>SkillHub</title><link rel="stylesheet" href="/static/ui.css"><script defer src="/static/ui.js"></script><script defer src="/static/import.js"></script></head>
+<body><header><div class="bar"><strong><svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8 14 2 26 8 14 14Z M2 14 14 20 26 14 M2 20 14 26 26 20"/></svg> SkillHub</strong><span>本機技能庫</span><span id="user"></span><button hidden id="exit">登出</button></div></header>
+<main>
+<section id="login"><div class="welcome"><small>LOCAL SKILL LIBRARY</small><h1>SkillHub</h1><p>用自己的語言搜尋技能，查看原文、附件與授權範圍。可一次查全庫，也能只查一個分類。</p></div>
+<div id="access" class="paper"><h2>登入本機工作區</h2>
+<label>身分<select id="role"><option value="reader">讀者</option><option value="manager">管理者</option><option value="importer">匯入員</option><option value="reviewer">審核者</option><option value="publisher">發布者</option><option value="auditor">稽核員</option></select></label>
+<small id="hint"></small><p id="shortcut"></p><details><summary>使用終端機登入</summary>
+<button id="launch" class="primary" type="button">複製登入指令</button>
+<p>在這台 Mac 的「終端機」貼上並執行，預設瀏覽器就會開啟 SkillHub。</p>
+<code id="cmd"></code></details>
+<button id="pair" type="button">在此分頁配對登入</button>
+<div id="pairInfo" role="status"></div>
+<small>登入有效 15 分鐘。切換身分會替換同一瀏覽器的登入狀態。</small>
+</div></section>
+<nav hidden><button data-tab="library">技能目錄</button><button data-tab="intake" data-role="importer">匯入預覽</button><button data-tab="waiting" data-role="manager">待審目錄</button><button data-tab="jobs" data-role="manager">語意索引</button><button data-tab="lab" data-role="manager">決策驗證</button></nav>
+<div role="status" id="notice"></div>
+<section hidden id="library"><div class="row"><h1>技能目錄</h1><span id="generation"></span><button id="refresh">重新整理</button></div>
+<div class="row"><select id="namespace" aria-label="技能分類"><option value="">全庫</option></select><input type="search" id="q" maxlength="1024" placeholder="搜尋技能、用途、全文或附件" aria-label="搜尋技能"><select id="filter" aria-label="版本狀態"><option value="">全部狀態</option></select><button data-role="reader manager" id="keyword">只用關鍵字</button><button id="rebuild" data-role="manager">重建所選索引</button></div>
+<p id="scope"></p><div id="ranking" aria-live="polite"></div><p id="matches" aria-live="polite"></p><div id="cards"></div><div class="row" hidden id="pages"><button id="back">上一頁</button><span id="page"></span><button id="next">下一頁</button></div></section>
+<section hidden id="waiting"><h1>待審目錄</h1><p>下列項目來自本機盤點，尚未在 SkillHub 核准發布。只列名稱、來源與版本筆數，無法在這裡開啟，也不會列入技能搜尋結果。</p>
+<div class="row"><input type="search" id="pendingQuery" aria-label="篩選待審目錄" placeholder="搜尋待審名稱、分類或原因"><button id="reloadPending">重新整理</button></div>
+<p role="status" id="pendingStatus"></p><div id="pendingList"></div></section>
+<section hidden id="jobs"><h1>語意索引</h1><p>Gemma 只為已發布版本建立語意索引。已完成的版本可用於語意搜尋。</p><p>模型設定　<span id="profile"></span></p>
+<div class="row"><select id="indexScope" aria-label="索引分類"></select><button id="pending" class="primary">建立待索引項目並重試失敗項目</button><button id="poll">更新進度</button></div><p id="queue" role="status"></p><p id="summary" role="status"></p><div id="work"></div></section>
+<section hidden id="lab"><h1>決策驗證</h1><p>「比較 A / B / C」只使用任務需求。A、B、C 分別代表詞法、融合、選擇性決策三種搜尋策略。策略 C 的候選代號依當次搜尋排名重新編排。建議不會變更授權或發布狀態。</p>
+<label>候選分類<select id="trialScope"></select></label><p id="trialHint"></p><form id="trial" class="paper"><label>任務需求<textarea id="goal" required maxlength="1024" placeholder="例如，找出表格中缺少欄位的資料"></textarea></label>
+<p>下方手選候選與預期答案僅供「執行 Decider」單次測試。NONE 表示兩項皆不適用。</p><div class="row"><label>候選 A<select required id="a"></select></label><label>候選 B<select required id="b"></select></label>
+<label>預期答案<select id="expected"><option value="">未指定</option><option>A</option><option>B</option><option>NONE</option></select></label></div>
+<div class="row"><button class="primary" value="choice">執行 Decider</button><button value="abc" formnovalidate>比較 A / B / C</button></div></form><div id="results" aria-live="polite"></div></section>
+<section hidden id="intake"><h1>匯入預覽</h1><p>匯入只會送入暫存，須由其他角色審核及發布。</p>
+<label>目的分類<input id="targetScope" required list="knownScopes" maxlength="32" pattern="[a-z0-9][a-z0-9_\-]{0,31}" placeholder="選擇既有分類或輸入新名稱"></label>
+<datalist id="knownScopes"></datalist><small>以英文小寫字母或數字開頭，可含底線與連字號，最多 32 字元。例如 blender、writing、data。</small>
+<div id="drop" class="paper"><h2>拖放單一檔案或資料夾到此處</h2><div class="row"><label>Markdown 或 ZIP<input type="file" id="file" accept=".zip,.md"></label><label>完整資料夾<input type="file" id="folder" webkitdirectory multiple></label></div><p id="picked">上傳上限 32 MiB，最多 1,000 項。</p></div>
+<div class="row"><label>包外來源卡 JSON<input type="file" id="cardFile" accept=".json"></label><button id="draft">產生來源卡草稿</button><button id="saveMap">下載目前清單</button></div>
+<div class="row"><label>來源與授權<textarea id="card" rows="6" placeholder="請提供來源 ID、作者、版本、權利說明與檔案摘要"></textarea></label><label>入口與 shared 映射<textarea id="mapping" rows="6" placeholder="留空自動偵測，或編輯 skillpack.json"></textarea></label></div>
+<details id="editor" hidden><summary>修訂單檔標頭與正文</summary><textarea id="md" aria-label="單檔修訂草稿" rows="10"></textarea><button id="apply">採用修訂稿並更新原件</button></details>
+<div class="row"><button id="preview" class="primary">重新預覽</button><button disabled id="stage">確認送入暫存</button><button id="check" hidden>查詢匯入進度</button></div><p id="progress" role="status"></p>
+<div id="issues"></div><div class="columns"><div id="tree"></div><div id="inventory"></div></div></section>
+</main><dialog id="drawer"><div class="row"><strong id="title"></strong><button id="close">關閉</button></div><div id="detail"></div><article id="doc"></article></dialog></body></html>

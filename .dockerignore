@@ -1,0 +1,16 @@
+**
+!server/
+!server/*.py
+!server/ingest/
+!server/ingest/*.py
+!server/ingest/*.json
+!server/static/
+!server/static/**
+!ops/
+!ops/requirements.txt
+!ops/restore.py
+ops/runtime/
+ops/state/
+server/ingest/*.md
+**/__pycache__/
+**/*.pyc

@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.db*
+*.sqlite*
+*.token
+.env*
+*.pem
+*.key
+*.log
+*.safetensors
+*.gguf
+native/cache/
+*.pid
+*.DS_Store
+runtime/
+# v1.9: machine-only folders and further credential files
+.claude/
+.worktrees/
+*.p12
+*.pfx
+*.keychain*
+.netrc
+.npmrc
+credentials.json
