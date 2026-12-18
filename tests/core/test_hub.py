@@ -38,7 +38,7 @@ def env(tmp_path, monkeypatch):
 def seed(name="layout-sample", desc="相機灰模遮擋鏡頭 Camera blocking", extra=""):
     files = {
         "SKILL.md": f"---\nname: {name}\ndescription: {desc}\n---\n攝影機操作步驟{extra}".encode(),
-        "references/shot.md": "拍攝角度".encode(),
+        "references/sample-note.md": "拍攝角度".encode(),
         "assets/a.png": b"\x89PNG",
     }
     roles = {k: "entry" if k == "SKILL.md" else "reference" for k in files}
@@ -64,7 +64,7 @@ def review(vid):
         evidence=["case-1"],
         rights_evidence="approved-1",
         rights_scope="isolated test only",
-        public_resources=["references/shot.md", "assets/a.png"],
+        public_resources=["references/sample-note.md", "assets/a.png"],
     )
 
 
@@ -168,7 +168,7 @@ def test_grant_gap_usage_withdraw(env):
     grant = dict(
         **target,
         agent_id="worker",
-        skill_refs=[dict(ref, allowed_resources=["references/shot.md"])],
+        skill_refs=[dict(ref, allowed_resources=["references/sample-note.md"])],
     )
     env(
         "manager",
@@ -178,7 +178,9 @@ def test_grant_gap_usage_withdraw(env):
     )
     env("manager", "grants", grant)
     env("manager", "grants", grant, 409)
-    assert env("worker", "load", load)["allowed_resources"] == ["references/shot.md"]
+    assert env("worker", "load", load)["allowed_resources"] == [
+        "references/sample-note.md"
+    ]
     env("worker", "load", dict(load, task_id="other"), 404)
     env("worker", "resources/read", dict(load, logical_path="assets/a.png"), 404)
     assert (
@@ -187,7 +189,7 @@ def test_grant_gap_usage_withdraw(env):
         ]
         is None
     )
-    resource = dict(load, logical_path="references/shot.md", byte_limit=4)
+    resource = dict(load, logical_path="references/sample-note.md", byte_limit=4)
     assert env("worker", "resources/read", resource)["next_offset"] == 3
     usage = dict(load, event="used", event_id="evt")
     assert env("worker", "usage", usage)["recorded"]

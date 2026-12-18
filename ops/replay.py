@@ -65,9 +65,9 @@ if __name__ == "__main__":
     with core.db() as c:
         files = {
             "SKILL.md": b"---\nname: rehearsal-only\ndescription: camera test\n---\nCamera exercise",
-            "references/shot.md": b"shot list",
+            "references/sample-note.md": b"shot list",
         }
-        roles = {"SKILL.md": "entry", "references/shot.md": "reference"}
+        roles = {"SKILL.md": "entry", "references/sample-note.md": "reference"}
         rev = core.digest(
             sorted((name, roles[name], core.sha(b)) for name, b in files.items())
         )
@@ -88,7 +88,7 @@ if __name__ == "__main__":
             action="accept",
             rights_evidence="synthetic",
             rights_scope="isolated exercise only",
-            public_resources=["references/shot.md"],
+            public_resources=["references/sample-note.md"],
             evidence=["synthetic"],
             reason="isolated only",
         ),
@@ -124,7 +124,7 @@ if __name__ == "__main__":
     )
     arg = dict(**target, skill_id=ref["skill_id"], revision=ref["revision"])
     load = access.Load(**arg)
-    resource = access.Resource(**arg, logical_path="references/shot.md")
+    resource = access.Resource(**arg, logical_path="references/sample-note.md")
     assert (
         access.load(actor("worker"), load)["text"]
         and access.resource(actor("worker"), resource)["text"] == "shot list"

@@ -30,17 +30,17 @@ def packed(files):
 
 def team(shared=b"shot"):
     rows = [
-        {"entry": name + "/SKILL.md", "shared": ["shared/shot.md"]}
+        {"entry": name + "/SKILL.md", "shared": ["shared/sample-common.md"]}
         for name in ("layout-sample", "check-sample")
     ]
     files = {
         "skillpack.json": json.dumps({"schema": 1, "skills": rows}),
-        "shared/shot.md": shared,
+        "shared/sample-common.md": shared,
     }
     for row in rows:
         name = row["entry"].split("/")[0]
         files[row["entry"]] = entry(name)
-        files[name + "/references/check.md"] = name
+        files[name + "/references/sample-note.md"] = name
     raw = packed(files)
     card = {
         "source_id": "blender",

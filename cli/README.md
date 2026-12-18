@@ -35,7 +35,7 @@ skillhub_local preview --namespace demo --file ./sample-skill.md --provenance ./
 skillhub_local confirm --namespace demo --file ./sample-skill.md --provenance ./provenance.json --preview-id PREVIEW_ID --key IMPORT_KEY
 skillhub_local catalog --role reviewer
 skillhub_local review --input - <<'JSON'
-{"version_id":"VERSION_ID","action":"accept","evidence":["TEST_ID"],"rights_evidence":"RIGHTS_ID","rights_scope":"已核實的使用範圍，例如僅供團隊內部流程參考","public_resources":["references/check.md","shared/notes.md"],"reason":"已重做檢查並核實授權範圍"}
+{"version_id":"VERSION_ID","action":"accept","evidence":["TEST_ID"],"rights_evidence":"RIGHTS_ID","rights_scope":"已核實的使用範圍，例如僅供團隊內部流程參考","public_resources":["references/sample-note.md","shared/notes.md"],"reason":"已重做檢查並核實授權範圍"}
 JSON
 skillhub_local catalog --role publisher
 skillhub_local release --input - <<'JSON'
