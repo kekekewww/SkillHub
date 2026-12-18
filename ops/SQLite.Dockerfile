@@ -1,0 +1,2 @@
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+RUN echo "deb https://deb.debian.org/debian sid main" >/tmp/sid.list && apt-get -o Dir::Etc::sourcelist=/tmp/sid.list -o Dir::Etc::sourceparts=- update && cd /tmp && apt-get -o Dir::Etc::sourcelist=/tmp/sid.list -o Dir::Etc::sourceparts=- download libsqlite3-0 && sha256sum *.deb && dpkg-deb -x *.deb /tmp/new && LD_LIBRARY_PATH=/tmp/new/usr/lib/aarch64-linux-gnu python -c 'import sqlite3;print(sqlite3.sqlite_version)'

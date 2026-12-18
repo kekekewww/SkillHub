@@ -1,0 +1,166 @@
+{
+  "network": "Offline local weights. Benchmark processes deny outbound connections. HTTP probe and Hub use loopback.",
+  "embed": {
+    "repo": "google/embeddinggemma-2",
+    "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+    "license": "Apache-2.0",
+    "profile_id": "eg2-f9972ac2-f32-cpu-768-l2-title-v1",
+    "sha256": {
+      "model.safetensors": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79",
+      "tokenizer.json": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+      "tokenizer.model": "e594c8a90eb08d8bda498ff4747977dc827ae0c3c56b5c0d41a605a22d02ef03",
+      "README.md": "2c058c304c68221f1de80979594036eff3972b2bce686bb7b0f43621a6b0b011",
+      "config.json": "b8f1e9931b57fbc054acdb445c41765d55b0074c58d145fa82839941ad1b5bb3",
+      "processor_config.json": "168f6a08522f3ce5dea596d94d003af2fd691742d4f41fe1f9d8cce76bfbf69c",
+      "tokenizer_config.json": "17bd5d6e9364ca49a534e1502076593317c298d4a663623091ed45388f004874",
+      "config_sentence_transformers.json": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+      ".gitattributes": "bcdccfaa66bc1240c7192dbd374cfb39b695bb1d8ff6b7ce0113aa5e9ac21a44",
+      "chat_template.jinja": "4b852efc0b9960283e735363331e6f325b33bc74bdbaa076f595bc4e9b94d85e",
+      "sentence_bert_config.json": "b1bcd9f2dce3ae863b359e87d0710b5dbc3314a59ecb4e2f97c7778fc8e4b228",
+      "preprocessor_config.json": "ea2ae257e901064abdd98dceb19f2b0da06af600bed15e0f99f5c85c37ee9d78",
+      "modules.json": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
+      "2_Normalize/config.json": "cdb09dfca347a56aa2d691744e38d5ad3c7cbc2834e7181272b9a15328b82524",
+      "1_Pooling/config.json": "8759bdf7c77efc7df7723f64856a593c8943b71ee38baf2a88771fbaf78438f9"
+    },
+    "tensor_types": {
+      "model.safetensors": {
+        "BF16": 1376
+      }
+    },
+    "uv_sha256": "053c9eb6123b57292ef24fead5ae914643272a1d8d98fbd1a9a0962b4fee0c58",
+    "python": "3.12.16",
+    "source": "https://pypi.org/simple",
+    "packages": {
+      "huggingface-hub": "2.8.0",
+      "sentence-transformers": "6.3.0",
+      "tokenizers": "0.23.3",
+      "torch": "2.15.0",
+      "transformers": "5.27.1"
+    },
+    "engine": "SentenceTransformer text only",
+    "device": "cpu",
+    "dtype": "float32",
+    "dimension": 768,
+    "normalize": "L2",
+    "prompt": {
+      "BitextMining": "task: search result | query: ",
+      "Classification": "task: classification | query: ",
+      "Clustering": "task: clustering | query: ",
+      "CodeRetrieval": "task: code retrieval | query: ",
+      "Document": "title: none | text: ",
+      "FactChecking": "task: fact checking | query: ",
+      "InstructionRetrieval": "task: code retrieval | query: ",
+      "MultilabelClassification": "task: classification | query: ",
+      "PairClassification": "task: sentence similarity | query: ",
+      "QuestionAnswering": "task: question answering | query: ",
+      "Reranking": "task: search result | query: ",
+      "Retrieval": "task: search result | query: ",
+      "Retrieval-document": "title: none | text: ",
+      "Retrieval-query": "task: search result | query: ",
+      "STS": "task: sentence similarity | query: ",
+      "SearchQuery": "task: search result | query: ",
+      "SentenceSimilarity": "task: sentence similarity | query: ",
+      "Summarization": "task: sentence similarity | query: ",
+      "document": "title: none | text: ",
+      "query": "task: search result | query: "
+    },
+    "title": "title: {title} | text: {content}",
+    "chunk": "Hub-provided texts v1, no additional splitting",
+    "packages_file": "embed/uv.lock",
+    "tests_network": "sandbox-exec deny network-outbound for solo/dual"
+  },
+  "decide": {
+    "repo": "perplexity-ai/pplx-decider-flash-v1.3",
+    "revision": "d06fb3f2d97e0a52325a0d463c450cf0338f44fe",
+    "license": "Apache-2.0",
+    "profile_id": "pplx13-d06fb3f2-ippon-bf16-v1",
+    "sha256": {
+      "model-00001-of-00002.safetensors": "0048d1ddf2c5754fc05540fccdbc4ac50407e5cf14a35326be01cac0756b4de6",
+      "model-00002-of-00002.safetensors": "40e0c0ccb3248a59db0724ffd1ad1c81fc935d9f474e6fd52e9df32af4690608",
+      "tokenizer.json": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+      "readout.safetensors": "46358a2e2639f1956561687ba261dd9b37506f878e90eb5eabc15f114532bec3",
+      "model.safetensors.index.json": "0e6c2d31d343632e4a5443d20f01b83e7906e1b67fae818545a33e2a15815ea2",
+      "README.md": "c2f942dddef22da9a50429c03a3a4c2f36f14882e53aea20acd833796ab8daea",
+      "LICENSE": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "chat_template.jinja": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "release-manifest.json": "8ca735506ab590ba73b86abc1dff5a8b3d3a9d39d48e3c8e4872dbfd7ec290b0",
+      "decision_config.json": "f2068e686bf676fa14374d91c5979ca56b93f2c9bdaa990d6090681edfc6eb69",
+      "config.json": "1bdb718faa99e32673f1622ea2f536affe20867bcb4703888aac9a030ec59e22",
+      ".gitattributes": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "processor_config.json": "b4b905eee2d1cf96dcbdac1c68b35113c8151958a4c1f76667242b01168572cd",
+      "tokenizer_config.json": "7488550a894dcf741616126e322ea31d66cf9457b59ec5825f4c7efdced421f8",
+      "joint_config.json": "f7836e2e3fdaebaee8705e2ca25f5bb75bb146043ad530c84a6779a4af90801b",
+      "NOTICE": "7cb7e9b7b26e8dc334c64c5926de55e16c28ea181d4d10f02d58e9a6632bd3ed",
+      "requirements.txt": "ba5651e48af38608f3c43bbb8557a5b1a8b33082b8be86e6fb186332f0f7016d",
+      "requirements-fast.txt": "2c1d756f1be3b408ddacad3485f140a9099c066ec5ae83ecce9c916bd0046b3c"
+    },
+    "tensor_types": {
+      "model-00001-of-00002.safetensors": {
+        "BF16": 224
+      },
+      "readout.safetensors": {
+        "BF16": 1
+      },
+      "model-00002-of-00002.safetensors": {
+        "BF16": 499
+      }
+    },
+    "uv_sha256": "16c067a8e5841d0ec6a7e258038bacea97ae82f0cdfee6362cf1e2941f1d8f97",
+    "python": "3.12.16",
+    "source": "https://pypi.org/simple",
+    "packages": {
+      "huggingface-hub": "2.8.0",
+      "ippon": "0.3.10",
+      "mlx": "0.32.4",
+      "mlx-metal": "0.32.4",
+      "tokenizers": "0.23.3"
+    },
+    "engine": "Ippon MLX",
+    "device": "gpu",
+    "dtype": "bf16",
+    "prompt": {
+      "version": 4,
+      "template": "joint-chunked-readout-v1",
+      "marker": "<|fim_suffix|>",
+      "readout_offset": 0,
+      "max_questions": null,
+      "max_length": null,
+      "usage": "nonpadding_joint_sequence_including_template_and_image_positions",
+      "separator": "<|fim_middle|>"
+    },
+    "temperature": 1.3302962111834522,
+    "upstream_manifest_differences": [
+      "NOTICE",
+      "README.md"
+    ],
+    "reference": {
+      "sha256": "bb7eb4245adfda852c6357025127aa718bc6b887e1a4061e6065aa20eb6b9515",
+      "bound": 0.0169,
+      "requests": 15,
+      "maker": {
+        "code": "pplx_decider (source/src) reference path",
+        "tokenizer": "transformers AutoProcessor",
+        "device": "cpu",
+        "dtype": "float32",
+        "transformers": "5.17.0",
+        "escapes": [
+          "<|vision_start|>",
+          "<|audio_start|>",
+          "<|fim_suffix|>",
+          "<|vision_end|>",
+          "<|fim_middle|>",
+          "<|video_pad|>",
+          "<|image_pad|>",
+          "<|endoftext|>",
+          "<|audio_pad|>",
+          "<|audio_end|>",
+          "<|im_end|>"
+        ],
+        "questions": "one per sequence",
+        "max_length": 32768
+      }
+    },
+    "packages_file": "decide/uv.lock",
+    "tests_network": "sandbox-exec deny network-outbound for solo/dual"
+  }
+}
