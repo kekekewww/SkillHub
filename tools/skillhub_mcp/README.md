@@ -22,10 +22,11 @@
 
 ## 測試與停用
 
-從專案根目錄執行下列檢查。使用假資料與暫存目錄，不登入正式庫。需要本機 node 和 uv 快取。
+從專案根目錄執行下列檢查。使用假資料與暫存目錄，不登入正式庫。需要本機 node。第一行要連線，用來備妥離線測試需要的套件。
 
 ```sh
+uv sync --frozen --project tools/skillhub_mcp
 uv run --offline --frozen python -B -m pytest -p no:cacheprovider -q tests/test_skillhub_mcp.py
 ```
 
-停用時先由具權限的管理者停用 OpenBot 的 skillhub 連線，待標準輸入輸出子程序退出。若要回復舊版介面，核對本次備份的 SHA256SUMS，連同相容的後端與靜態檔一起回復。保留當前資料卷及角色檔。三個雙擊啟動器與本工具是新增檔案，停用後可移入隔離備份區。無須變更其他 Agent。
+停用時先由具權限的管理者停用 OpenBot 的 skillhub 連線，待標準輸入輸出子程序退出。若要回復舊版介面，核對本次備份的 SHA256SUMS，連同相容的後端與靜態檔一起回復。保留當前資料卷及角色檔。本工具停用後可移入隔離備份區。無須變更其他 Agent。

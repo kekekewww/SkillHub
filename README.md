@@ -73,13 +73,23 @@ description: 把會議逐字稿整理成三句摘要
 
 ```bash
 skillhub_local() { uv run --no-project --python 3.12 cli/skillhub.py "$@"; }
-echo '{}' >provenance.json   # 空白來源卡，預覽會回報摘要與入口，再補全來源卡
+echo '{}' >provenance.json   # 空白來源卡，第一次預覽用來取得 input_hash
+skillhub_local preview --namespace demo --file ./sample-skill.md --provenance ./provenance.json
+# 依下方範例補全 provenance.json，再預覽一次，確認 can_stage 為 true
 skillhub_local preview --namespace demo --file ./sample-skill.md --provenance ./provenance.json
 skillhub_local confirm --namespace demo --file ./sample-skill.md --provenance ./provenance.json --preview-id PREVIEW_ID --key IMPORT_KEY
 skillhub_local review --input -    # 以 reviewer 身分，JSON 見 cli/README.md
 skillhub_local release --input -   # 以 publisher 身分，JSON 見 cli/README.md
 echo '{"version_ids":[],"all_pending":true,"retry":false}' | skillhub_local index --input -
 ```
+
+空白來源卡不能送暫存，`confirm` 會回 422。來源卡要補成下面這樣，把 `INPUT_HASH` 換成第一次預覽回應的 `input_hash`，其餘欄位填真實資料：
+
+```json
+{"source_id":"my-sample","revision":"1","credit":"作者或來源名稱","rights":"授權說明","status":"pending_review","input_sha256":"INPUT_HASH","entries":["SKILL.md"]}
+```
+
+單一 Markdown 檔的 `entries` 固定是 `["SKILL.md"]`。`status` 只能填 `pending_review`（授權待審）或 `approved`（授權已確認）。`confirm` 的 `PREVIEW_ID` 用第二次預覽回應的 `preview_id`。
 
 `demo` 是自己取的分類名稱。語意索引要等下一節的模型程序在跑才會完成，未就緒時搜尋會退回關鍵字比對並標出原因。審核、發布與索引都不會自動發生，也沒有任何排序或建議會自動核准技能。
 
@@ -118,8 +128,10 @@ uv run --frozen --project /path/to/SkillHub/tools/skillhub_mcp python -I -B /pat
 
 ```bash
 ops/backup.sh                                 # 線上備份，輸出檔案與 .sha256 到 ~/.local/share/skillhub-local/backups/
-ops/run.sh stop hub && ops/restore.sh /path/to/BACKUP.db   # 還原到全新的隔離資料卷，不自動切換
+ops/run.sh stop hub && ops/restore.sh /ABSOLUTE/PATH/BACKUP.db   # 還原到全新的隔離資料卷，不自動切換
 ```
+
+還原要用絕對路徑。`.sha256` 裡記著備份檔原本的絕對路徑，檔案改名或搬移後會被拒絕，處理方式見 ops/README.md。
 
 切換資料卷、演練、第二份備份與限制見 [ops/README.md](ops/README.md)。
 
@@ -131,13 +143,17 @@ ops/run.sh stop hub && ops/restore.sh /path/to/BACKUP.db   # 還原到全新的�
 - 網頁「使用終端機登入」顯示的指令假設專案放在 `~/Developing/SkillHub`、uv 由 Homebrew 安裝，並提到本倉庫沒有附的雙擊啟動檔。放在其他位置時，請改在倉庫根目錄執行上面第 4 步的 `ops/pair.py` 命令。
 - `native/bench.py`、`native/verify.sh` 等效能與驗證工具，以及 `native/proof/` 不在本倉庫。
 - 本專案沒有提供安全保證。憑證檔、容器與網路限制是降低風險的做法，不能取代自己的審查。技能內容是參考資料，查到技能不代表授權執行其中的任何程式或操作。
+- 沒有啟動向量模型時，索引狀態會一直顯示 `running`，技能仍可用關鍵字搜尋。
+- 命令列對被拒絕的請求只顯示狀態碼與 `hub_error`，不顯示原因。匯入被拒時先看 `preview` 回應的 `errors`。
 - 備份放在同一台電腦，電腦損壞時會一起遺失。
 
 ## 本文件中未經實測的步驟
 
-已實測：以本倉庫檔案建置映像，在隔離的專案、資料卷與連接埠用空白技能庫啟動並重啟一次，以及自動測試。
+以下在一台 Apple Silicon 的 Mac 上，用只改過專案名稱與連接埠的副本，從空白技能庫走過一次。
 
-未實測：第 3 步的 `ops/run.sh` 首次部署、網頁配對、命令列的匯入到發布流程、模型下載、啟停腳本、備份與還原。這些命令是依腳本與設定檔逐行核對後寫成的。第一次執行請留意輸出，遇到錯誤先停下。
+已實測：建立憑證、建置映像、`ops/run.sh` 首次部署、以配對碼在分頁登入、命令列從匯入到發布與關鍵字搜尋、備份、還原到新資料卷與切換，以及自動測試。
+
+未實測：不帶配對碼、由 `ops/pair.py` 直接開啟瀏覽器的登入方式；模型下載與啟停腳本；語意索引建立完成；Linux 主機。這些是依腳本與設定檔逐行核對後寫成的。第一次執行請留意輸出，遇到錯誤先停下。
 
 ## 授權
 

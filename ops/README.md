@@ -19,7 +19,8 @@ uv run --offline --no-project --python 3.12 ops/audit.py
 
 ```bash
 uv sync --frozen --python 3.12
-uv run --frozen python -m pytest -v tests/core tests/ingest
+uv sync --frozen --project tools/skillhub_mcp   # MCP 測試用離線模式啟動服務，要先裝好相依套件
+uv run --frozen python -m pytest -v tests
 uv run --offline --no-project --python 3.12 ops/keys.py
 docker --context orbstack build --platform linux/arm64 -t skillhub-local:build .
 SKILLHUB_INITIALIZE=1 ops/run.sh up -d --wait --wait-timeout 75
@@ -28,7 +29,7 @@ SKILLHUB_INITIALIZE=1 ops/run.sh up -d --wait --wait-timeout 75
 ## 身分與網路
 
 - `~/.config/skillhub-local/` 由目前本機使用者保管，權限 0700。十種身分各有 0600 檔案，容器僅唯讀掛載摘要。角色名稱為 reader、manager、importer、reviewer、publisher、worker、report、auditor、embed、decide。匯入、審核及發布須分別執行。不可透過同一主機帳戶的任意命令執行授權，讓不受信任的角色取得全部憑證。單一 worker 身分只適用受信任的代讀者。
-- 啟動檔透過本機角色檔換取 60 秒內一次有效的登入連結。若改用分頁配對，核對頁面來源與本機配對碼，僅在本人開啟的畫面配對。由專案目錄執行畫面提供的命令。公開配對碼 120 秒內有效。核准須有同角色憑證和瀏覽器的私有 Cookie。登入 15 分鐘後失效，重啟亦失效。不得把實際權杖貼入訊息或網址。
+- `ops/pair.py` 透過本機角色檔換取 60 秒內一次有效的登入連結。若改用分頁配對，核對頁面來源與本機配對碼，僅在本人開啟的畫面配對。由專案目錄執行畫面提供的命令。公開配對碼 120 秒內有效。核准須有同角色憑證和瀏覽器的私有 Cookie。登入 15 分鐘後失效，重啟亦失效。不得把實際權杖貼入訊息或網址。
 - Docker 僅發布 127.0.0.1:18770，拒絕不符的來源、Host 與容器網路對端。CLI 可無 Origin。Mac 可直接到達 OrbStack 內網，使用預設 Host 對容器 IP 和 .orb.local 取目錄實測均為 403。程式阻止 Python 主動連線，不是核心網路防火牆。未以其他裝置或既有容器測試。未更動全域網路。
 - 每件分別核對授權。審核新件時需明列權利證據及範圍，未列為公開的附件保持私有。來源自述與覆核證據分開顯示。所有發布變更使舊工作單失效。409 請重新取得世代，410 須終止舊工作並清理其上下文。週報僅列建議，來源與依賴有無更新仍需另查。
 
@@ -43,13 +44,15 @@ SKILLHUB_INITIALIZE=1 ops/run.sh up -d --wait --wait-timeout 75
 1. 用 `ops/backup.sh` 在主服務運作時執行 SQLite 線上備份。命令輸出絕對路徑，檔案和摘要存於 `~/.local/share/skillhub-local/backups/`，權限 0600。這是同機快照，與主機一起遺失將無法復原。另保留程式、uv.lock、native/models.lock.json 與經核准的本案憑證。不可直接複製運行中的 DB。
 2. 停止寫入後，執行下列命令，替換大寫路徑。還原腳本要求部署紀錄內的卷仍保存最新權威政策，並沿用同一個映像 ID。它檢查摘要、完整性、外鍵、內容與版本雜湊。未完成 WAL 檢查點、無最新權限來源、狀態對不上或政策較舊時禁止切換。權限改變的舊版退回，撤銷版保持撤銷，舊清單與授權失效。恢復後要重建向量。
 
+   備份要用絕對路徑。`.sha256` 裡記著原本的絕對路徑，所以備份改名或搬移後，還原會直接結束、沒有訊息。先確認檔案的 SHA-256 與原紀錄相同，再用新路徑重新產生摘要檔：`shasum -a 256 /ABSOLUTE/BACKUP.db >/ABSOLUTE/BACKUP.db.sha256`。還原失敗時可能留下一個不完整的 `skillhub-local_recovered_…` 資料卷，只切換到最後輸出 `Recovered in isolated volume` 的那一個。
+
 ```bash
 ops/run.sh stop hub
 ops/restore.sh /ABSOLUTE/BACKUP.db
 ```
 
 3. 演練時，另執行 `ops/replay.sh RECOVERED_VOLUME_NAME`，參數換成上步輸出的演練卷名稱。它會寫入合成測試資料，這份卷不可正式啟用。之後執行 `ops/run.sh up -d --wait --wait-timeout 75` 回原卷，從核對過的資料與審核紀錄確認結果。
-4. 真正復原須使用剛還原且未跑過 replay.sh 的乾淨卷。原服務停寫時檢查最新權限來源，確認無待補交易。將下列名稱換成實際新卷，保留舊卷。先核對映像 ID，將 `VERIFIED_IMAGE_ID` 換成實際值。切換後每次啟動均沿用本機部署紀錄。
+4. 真正復原須使用剛還原且未跑過 replay.sh 的乾淨卷。原服務停寫時檢查最新權限來源，確認無待補交易。將下列名稱換成實際新卷，保留舊卷。先核對映像 ID，將 `VERIFIED_IMAGE_ID` 換成實際值。切換後每次啟動均沿用本機部署紀錄。切換後啟動時，Compose 會警告原資料卷與設定不符，並建議不需要時手動移除。這是預期訊息，原卷請保留，不要照警告刪除。
 
 ```bash
 ops/select-target.sh skillhub-local_recovered_YYYYMMDDTHHMMSS VERIFIED_IMAGE_ID

@@ -29,19 +29,27 @@ skillhub_local catalog --role reviewer
 skillhub_local preview --namespace demo --file ./sample-skill.md --provenance ./provenance.json
 ```
 
-檔案可替換成單一 Markdown 或資料夾。資料夾會保留相對路徑，以固定次序和時間打包，排除連結、隱藏檔及特殊檔。請先移除無關資料。可用空 JSON 物件作為來源卡初稿取得摘要與入口，再補全來源卡。映射與逐檔排除選項為 `--manifest manifest.json --exclusions exclusions.json`。格式以 `server/ingest/pack.py` 的檢查為準。核對 can_stage 與風險、差異及授權之後才送暫存。
+檔案可替換成單一 Markdown 或資料夾。資料夾會保留相對路徑，以固定次序和時間打包，排除連結、隱藏檔及特殊檔。請先移除無關資料。先用空 JSON 物件作為來源卡初稿預覽，取得 `input_hash` 與入口，再補全來源卡並重新預覽。來源卡範例如下，`INPUT_HASH` 換成回應的 `input_hash`，`entries` 逐項列出全部入口。單一 Markdown 固定是 `["SKILL.md"]`。`status` 只能填 `pending_review` 或 `approved`。四個文字欄位都不能空白。
+
+```json
+{"source_id":"my-sample","revision":"1","credit":"作者或來源名稱","rights":"授權說明","status":"pending_review","input_sha256":"INPUT_HASH","entries":["SKILL.md"]}
+```
+
+檔案內容一改，`input_hash` 就會變，來源卡要跟著更新。映射與逐檔排除選項為 `--manifest manifest.json --exclusions exclusions.json`。格式以 `server/ingest/pack.py` 的檢查為準。`can_stage` 為 true，且核對過風險、差異及授權之後，才用最後一次預覽的 `preview_id` 送暫存。為 false 時看 `errors`。
 
 ```sh
 skillhub_local confirm --namespace demo --file ./sample-skill.md --provenance ./provenance.json --preview-id PREVIEW_ID --key IMPORT_KEY
 skillhub_local catalog --role reviewer
 skillhub_local review --input - <<'JSON'
-{"version_id":"VERSION_ID","action":"accept","evidence":["TEST_ID"],"rights_evidence":"RIGHTS_ID","rights_scope":"已核實的使用範圍，例如僅供團隊內部流程參考","public_resources":["references/sample-note.md","shared/notes.md"],"reason":"已重做檢查並核實授權範圍"}
+{"version_id":"VERSION_ID","action":"accept","evidence":["TEST_ID"],"rights_evidence":"RIGHTS_ID","rights_scope":"已核實的使用範圍，例如僅供團隊內部流程參考","public_resources":[],"reason":"已重做檢查並核實授權範圍"}
 JSON
 skillhub_local catalog --role publisher
 skillhub_local release --input - <<'JSON'
 {"version_ids":["VERSION_ID"],"action":"activate","expected_generation":1,"reason":"核准範例流程","idempotency_key":"RELEASE_KEY"}
 JSON
 ```
+
+`public_resources` 只填這個版本真的有的附件路徑，例如 `["shared/notes.md"]`。範例技能沒有附件，所以是空陣列。填了不存在的路徑會回 422。
 
 每項 accept 必填 rights_evidence。source_status 是原來源狀態，rights_evidence 與 rights_scope 是本包覆核證據及範圍。核准範圍以 rights_scope 所寫為限，請只寫已核實的範圍。發布前用 catalog 最新 generation 取代範例的 1。發布後確認新世代，舊 manifest 不再可用。
 
@@ -54,7 +62,7 @@ skillhub_local resolve_task --input - <<'JSON'
 JSON
 ```
 
-讀取 mode 和 degraded_reasons。A 只比對詞法，B 加語意，C 加選擇性決策。另測不同模式要更換 operation_id。沒有已選技能時先處理缺口或人工覆核。從 skills 取實際 skill_id、revision 與允許路徑，僅授予必要附件。以下假設已選定範例技能且有此附件。
+讀取 mode 和 degraded_reasons。A 只比對詞法，B 加語意，C 加選擇性決策。另測不同模式要更換 operation_id。沒有已選技能時先處理缺口或人工覆核。從 skills 取實際 skill_id、revision 與允許路徑，僅授予必要附件。以下假設選定的技能含有附件 `shared/notes.md`，且審核時已列為公開。沒有附件的技能把 `allowed_resources` 改成 `[]`，並略過 `read_resource`。
 
 ```sh
 skillhub_local grants --input - <<'JSON'
